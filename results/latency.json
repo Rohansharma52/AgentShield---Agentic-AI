@@ -1,0 +1,12 @@
+{
+  "decisions": 2000,
+  "context": "20 e-mails (~800 chars each) already read in the session",
+  "decision_ms": {
+    "p50": 0.14,
+    "p95": 0.256,
+    "p99": 0.337,
+    "mean": 0.141
+  },
+  "detector_scan_ms_per_email": 1.706,
+  "machine": "Linux x86_64, Python 3.13.18"
+}

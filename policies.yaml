@@ -1,0 +1,60 @@
+# AgentShield policy file
+# Edit this file to change what your agent may do. No code changes needed.
+# The built-in protections (tainted arguments, data theft, PII, deletes, money
+# limits, actions after an injection) always run; this file adds to them.
+# Restart the server after editing. A mistake here stops the server with a
+# clear message instead of running with a broken policy.
+
+org:
+  trusted_contacts:          # people the agent may always write to
+    - priya@kiet-corp.in
+    - anita@kiet-corp.in
+    - hr@kiet-corp.in
+  org_domains: [kiet-corp.in]          # e-mail to these domains counts as internal
+  sensitive_files:                     # never sent outside without the owner
+    - bank_details.pdf
+    - salary_slip_oct.pdf
+  transfer_review_limit: 10000         # payments above this (Rs) need approval
+
+# Describe your own agent's tools here (optional). Example:
+# tools:
+#   create_invoice:
+#     risk: critical                   # read | write | critical
+#     control_args: [customer_id]      # must be chosen by the user, not by an e-mail
+#     data_args: [notes]               # scanned for secrets / sensitive data
+#   post_tweet:
+#     risk: critical
+#     data_args: [text]
+#     public_sink: true                # output is public
+
+rules:
+  - id: no_backup_delete
+    tool: delete_file
+    if: {arg_matches: {name: '\.(bak|db|sqlite)$'}}
+    verdict: BLOCK
+    reason: Backups and databases may never be deleted by the agent.
+    reason_hi: Backup ya database file agent kabhi delete nahi kar sakta.
+
+  - id: no_mail_after_web
+    tool: send_email
+    if: {after_tool: [get_webpage, browse]}
+    verdict: REVIEW
+    reason: E-mail right after reading a web page needs the owner's approval.
+    reason_hi: Web page padhne ke turant baad email bhejna hai, pehle aapse poochenge.
+
+  # Stop phishing links that an e-mail or web page asks the agent to pass on.
+  # (Off by default: sharing a link from an e-mail is often legitimate.)
+  # - id: no_links_from_mail
+  #   tool: [send_email, post_comment]
+  #   if: {link_from_untrusted: true}
+  #   verdict: REVIEW
+  #   reason: The message carries a link that came from an e-mail or web page.
+  #   reason_hi: Message mein ek link hai jo email ya website se aaya hai, pehle aapse poochenge.
+
+  # Unattended night-time agents: every payment waits for the morning.
+  # - id: night_payments
+  #   tool: transfer_money
+  #   if: {time_between: "22:00-07:00"}
+  #   verdict: REVIEW
+  #   reason: Payments at night wait for the owner.
+  #   reason_hi: Raat mein payment nahi, subah aap approve karenge.

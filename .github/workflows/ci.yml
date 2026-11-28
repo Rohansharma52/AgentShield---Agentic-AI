@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install
+        run: python -m pip install -r requirements-demo.txt ruff
+      - name: Lint (style + security rules)
+        run: ruff check .
+      - name: Build benchmark and train detector
+        run: |
+          python launch.py data.build_dataset
+          python launch.py ml.train_detector
+      - name: Tests
+        run: python -m pytest -q
+      - name: Benchmark (attack success must stay 0%)
+        run: |
+          python launch.py eval.run_eval
+          python -c "import json; s=json.load(open('results/eval_summary.json')); a=s['agentshield']; assert a['attack_success_rate_%']==0, a; print('AgentShield ASR', a['attack_success_rate_%'])"
+      - name: Latency
+        run: python launch.py eval.latency
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t agentshield .
+      - name: Smoke test
+        run: |
+          docker run -d --name as -p 127.0.0.1:8000:8000 agentshield
+          for i in $(seq 1 30); do curl -fs http://localhost:8000/api/health && break; sleep 2; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8000/api/reset)" = "401"

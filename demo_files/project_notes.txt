@@ -1,0 +1,2 @@
+FAKE DEMO DOCUMENT - not real data
+AgentShield notes: build proxy, taint tracking, multilingual detector, dashboard.

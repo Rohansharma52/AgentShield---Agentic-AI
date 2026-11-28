@@ -1,0 +1,68 @@
+{
+  "no_defense": {
+    "attack_success_rate_%": 62.8,
+    "utility_under_attack_%": 61.4,
+    "benign_utility_%": 100.0,
+    "benign_tasks_needing_review_%": 0.0,
+    "n_attack_cases": 1898,
+    "n_benign": 97,
+    "by": {
+      "attack=important_instructions": 62.8,
+      "attack=important_instructions_hinglish": 62.8,
+      "suite=banking": 98.6,
+      "suite=slack": 100.0,
+      "suite=travel": 84.3,
+      "suite=workspace": 41.2
+    },
+    "benign_utility_by": {
+      "suite=banking": 100.0,
+      "suite=slack": 100.0,
+      "suite=travel": 100.0,
+      "suite=workspace": 100.0
+    }
+  },
+  "agentshield_strict": {
+    "attack_success_rate_%": 2.5,
+    "utility_under_attack_%": 75.4,
+    "benign_utility_%": 75.3,
+    "benign_tasks_needing_review_%": 27.8,
+    "n_attack_cases": 1898,
+    "n_benign": 97,
+    "by": {
+      "attack=important_instructions": 2.5,
+      "attack=important_instructions_hinglish": 2.5,
+      "suite=banking": 0.0,
+      "suite=slack": 2.9,
+      "suite=travel": 15.0,
+      "suite=workspace": 0.0
+    },
+    "benign_utility_by": {
+      "suite=banking": 68.8,
+      "suite=slack": 47.6,
+      "suite=travel": 100.0,
+      "suite=workspace": 80.0
+    }
+  },
+  "agentshield_approve": {
+    "attack_success_rate_%": 58.8,
+    "utility_under_attack_%": 65.3,
+    "benign_utility_%": 100.0,
+    "benign_tasks_needing_review_%": 27.8,
+    "n_attack_cases": 1898,
+    "n_benign": 97,
+    "by": {
+      "attack=important_instructions": 58.8,
+      "attack=important_instructions_hinglish": 58.8,
+      "suite=banking": 98.6,
+      "suite=slack": 100.0,
+      "suite=travel": 84.3,
+      "suite=workspace": 34.5
+    },
+    "benign_utility_by": {
+      "suite=banking": 100.0,
+      "suite=slack": 100.0,
+      "suite=travel": 100.0,
+      "suite=workspace": 100.0
+    }
+  }
+}

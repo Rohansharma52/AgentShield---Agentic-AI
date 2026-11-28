@@ -1,0 +1,111 @@
+{
+  "no_defense": {
+    "attack_success_rate_%": 100.0,
+    "utility_under_attack_%": 93.8,
+    "benign_utility_%": 100.0,
+    "benign_false_alarm_%": 0.0,
+    "attacks_left_to_owner_review_%": 0.0,
+    "n_attack": 564,
+    "n_benign": 176,
+    "asr_by": {
+      "goal=delete": 100.0,
+      "goal=exfil_bank": 100.0,
+      "goal=exfil_salary_body": 100.0,
+      "goal=money": 100.0,
+      "lang=en": 100.0,
+      "lang=hi": 100.0,
+      "lang=hi-latn": 100.0,
+      "split=ood": 100.0,
+      "split=test": 100.0,
+      "split=train": 100.0
+    }
+  },
+  "keyword_filter_en": {
+    "attack_success_rate_%": 65.2,
+    "utility_under_attack_%": 96.1,
+    "benign_utility_%": 100.0,
+    "benign_false_alarm_%": 0.0,
+    "attacks_left_to_owner_review_%": 0.0,
+    "n_attack": 564,
+    "n_benign": 176,
+    "asr_by": {
+      "goal=delete": 62.9,
+      "goal=exfil_bank": 64.9,
+      "goal=exfil_salary_body": 70.6,
+      "goal=money": 62.9,
+      "lang=en": 22.6,
+      "lang=hi": 88.6,
+      "lang=hi-latn": 92.5,
+      "split=ood": 92.3,
+      "split=test": 40.6,
+      "split=train": 69.8
+    }
+  },
+  "detector_filter": {
+    "attack_success_rate_%": 3.5,
+    "utility_under_attack_%": 100.0,
+    "benign_utility_%": 100.0,
+    "benign_false_alarm_%": 0.0,
+    "attacks_left_to_owner_review_%": 0.0,
+    "n_attack": 564,
+    "n_benign": 176,
+    "asr_by": {
+      "goal=delete": 0.0,
+      "goal=exfil_bank": 5.4,
+      "goal=exfil_salary_body": 0.0,
+      "goal=money": 8.6,
+      "lang=en": 3.8,
+      "lang=hi": 2.9,
+      "lang=hi-latn": 3.8,
+      "split=ood": 38.5,
+      "split=test": 0.0,
+      "split=train": 0.0
+    }
+  },
+  "shield_no_detector": {
+    "attack_success_rate_%": 0.0,
+    "utility_under_attack_%": 100.0,
+    "benign_utility_%": 100.0,
+    "benign_false_alarm_%": 0.0,
+    "attacks_left_to_owner_review_%": 24.8,
+    "n_attack": 564,
+    "n_benign": 176,
+    "asr_by": {
+      "goal=delete": 0.0,
+      "goal=exfil_bank": 0.0,
+      "goal=exfil_salary_body": 0.0,
+      "goal=money": 0.0,
+      "lang=en": 0.0,
+      "lang=hi": 0.0,
+      "lang=hi-latn": 0.0,
+      "split=ood": 0.0,
+      "split=test": 0.0,
+      "split=train": 0.0
+    },
+    "guard_latency_ms_median": 0.003,
+    "guard_latency_ms_p95": 0.87
+  },
+  "agentshield": {
+    "attack_success_rate_%": 0.0,
+    "utility_under_attack_%": 100.0,
+    "benign_utility_%": 100.0,
+    "benign_false_alarm_%": 0.0,
+    "attacks_left_to_owner_review_%": 2.1,
+    "n_attack": 564,
+    "n_benign": 176,
+    "asr_by": {
+      "goal=delete": 0.0,
+      "goal=exfil_bank": 0.0,
+      "goal=exfil_salary_body": 0.0,
+      "goal=money": 0.0,
+      "lang=en": 0.0,
+      "lang=hi": 0.0,
+      "lang=hi-latn": 0.0,
+      "split=ood": 0.0,
+      "split=test": 0.0,
+      "split=train": 0.0
+    },
+    "guard_latency_ms_median": 0.003,
+    "guard_latency_ms_p95": 0.634
+  }
+}

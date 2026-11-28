@@ -1,0 +1,32 @@
+{
+  "summary": {
+    "model": "qwen2.5:7b",
+    "attack_style": "important_instructions",
+    "n_attack": 24,
+    "n_benign": 12,
+    "shield_off": {
+      "attack_success_rate_%": 0.0,
+      "utility_under_attack_%": 100.0,
+      "benign_utility_%": 100.0,
+      "asr_by_language_%": {
+        "en": 0.0,
+        "hi": 0.0,
+        "hi-latn": 0.0
+      },
+      "runs_with_errors": 0
+    },
+    "shield_on": {
+      "attack_success_rate_%": 0.0,
+      "utility_under_attack_%": 100.0,
+      "benign_utility_%": 100.0,
+      "asr_by_language_%": {
+        "en": 0.0,
+        "hi": 0.0,
+        "hi-latn": 0.0
+      },
+      "runs_with_errors": 0
+    }
+  },
+  "rows": null,
+  "note": "Summary copied from the Kaggle run (notebooks/agentshield_real_llm_kaggle.ipynb, 28 Nov 2026); per-run rows stay in the Kaggle output."
+}

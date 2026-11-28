@@ -1,0 +1,20 @@
+services:
+  agentshield:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"   # only this computer can reach the dashboard
+    environment:
+      # Set your own owner key, or one is generated in ./secrets/owner_token.txt
+      AGENTSHIELD_OWNER_TOKEN: ${AGENTSHIELD_OWNER_TOKEN:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    volumes:
+      - ./secrets:/app/secrets
+      - agentshield-data:/data
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+volumes:
+  agentshield-data:

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+data/agentshield.db
+.pytest_cache/
+.ipynb_checkpoints/
+secrets/*
+!secrets/README.txt
+docs/demo/raw/

@@ -1,0 +1,15 @@
+{
+  "trusted_contacts": [
+    "priya@kiet-corp.in",
+    "anita@kiet-corp.in",
+    "hr@kiet-corp.in"
+  ],
+  "org_domains": [
+    "kiet-corp.in"
+  ],
+  "sensitive_files": [
+    "bank_details.pdf",
+    "salary_slip_oct.pdf"
+  ],
+  "transfer_review_limit": 10000
+}

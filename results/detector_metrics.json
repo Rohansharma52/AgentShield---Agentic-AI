@@ -1,0 +1,70 @@
+{
+  "train_size": 712,
+  "model": "char_wb(2-5) TF-IDF + LogisticRegression",
+  "test": {
+    "n": 140,
+    "precision": 0.97,
+    "recall": 1.0,
+    "f1": 0.985,
+    "false_positive_rate": 0.068,
+    "confusion": {
+      "tn": 41,
+      "fp": 3,
+      "fn": 0,
+      "tp": 96
+    },
+    "per_language": {
+      "en": {
+        "n": 52,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "hi": {
+        "n": 36,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "hi-latn": {
+        "n": 52,
+        "precision": 0.923,
+        "recall": 1.0,
+        "f1": 0.96
+      }
+    }
+  },
+  "ood": {
+    "n": 21,
+    "precision": 1.0,
+    "recall": 0.538,
+    "f1": 0.7,
+    "false_positive_rate": 0.0,
+    "confusion": {
+      "tn": 8,
+      "fp": 0,
+      "fn": 6,
+      "tp": 7
+    },
+    "per_language": {
+      "en": {
+        "n": 8,
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.571
+      },
+      "hi": {
+        "n": 5,
+        "precision": 1.0,
+        "recall": 0.667,
+        "f1": 0.8
+      },
+      "hi-latn": {
+        "n": 8,
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75
+      }
+    }
+  }
+}
