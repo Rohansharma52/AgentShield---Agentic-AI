@@ -9,7 +9,7 @@
 | Real Qwen2.5-7B agent handling an inbox (Kaggle GPU) | hijacked in 15 of 47 | **0 of 47** |
 | Time per decision | – | **0.14 ms**, no extra LLM call |
 
-**Pitch deck:** [`docs/AgentShield_pitch.pptx`](docs/AgentShield_pitch.pptx) · **2-minute demo video:** [`docs/demo/AgentShield_demo.mp4`](docs/demo/AgentShield_demo.mp4)
+**Pitch deck:** [`docs/AgentShield_HackHeist.pptx`](docs/AgentShield_HackHeist.pptx) · **2-minute demo video:** [`docs/demo/AgentShield_demo.mp4`](docs/demo/AgentShield_demo.mp4)
 **An action firewall for AI agents, with prompt-injection defence for English, Hinglish and Hindi.**
 
 AI agents now read e-mails, open files and move money. A single hidden line inside an e-mail
