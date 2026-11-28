@@ -118,3 +118,9 @@ Agar judge poochhe "Gemini/Qwen-7B pe 0% kyun tha?": "Sirf summary maangne pe mo
 
 ## Naya: remote MCP servers
 `python launch.py mcp_server.http_proxy --upstream https://host/mcp` se AgentShield kisi bhi URL wale MCP server ke aage lag jaata hai. Header, login aur session same rehte hain.
+
+
+## Naya detector (optional, DeBERTa)
+- Naye hand-written attacks ki pakad 61.5% → 84.6%.
+- AgentDojo pe agar owner har review approve kar de: pehle 58.8% attacks nikal jaate the, naye detector ke saath sirf 19.8%.
+- Kimat: normal kaam thode zyada rukte hain (strict 75.3% → 69.1%). Isliye ye owner ki choice hai, default off.
