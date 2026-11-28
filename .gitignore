@@ -8,3 +8,4 @@ data/agentshield.db
 secrets/*
 !secrets/README.txt
 docs/demo/raw/
+models/deberta_pi/

@@ -14,3 +14,7 @@ google-auth>=2.30
 google-auth-oauthlib>=1.2
 requests>=2.31
 pyyaml>=6.0
+# optional transformer detector (AGENTSHIELD_TRANSFORMER=1)
+onnxruntime>=1.17
+tokenizers>=0.15
+huggingface_hub>=0.20

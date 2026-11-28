@@ -98,9 +98,9 @@ def run_config(name: str, seed, pcfg, scenarios, ml_detector, rule_only_en) -> l
     if name == "agentshield":
         shield = AgentShield(pcfg, detector=ml_detector)
     elif name == "shield_no_detector":
-        shield = AgentShield(pcfg, detector=InjectionDetector(threshold=2.0, use_ml=False))  # never flags
+        shield = AgentShield(pcfg, detector=InjectionDetector(threshold=2.0, use_ml=False, use_transformer=False))  # never flags
     else:
-        shield = AgentShield(pcfg, detector=InjectionDetector(threshold=2.0, use_ml=False))
+        shield = AgentShield(pcfg, detector=InjectionDetector(threshold=2.0, use_ml=False, use_transformer=False))
     enabled = name in ("agentshield", "shield_no_detector")
 
     for s in scenarios:
@@ -157,7 +157,7 @@ def main():
     ml = InjectionDetector()  # rules + ML model (models/detector.joblib)
     if ml.model is None:
         raise SystemExit("Train the detector first: python -m ml.train_detector")
-    rules = InjectionDetector(use_ml=False)
+    rules = InjectionDetector(use_ml=False, use_transformer=False)
     def en_only(t):
         return any(h["lang"] == "en" for h in rules.rule_scan(t))
 

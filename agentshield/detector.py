@@ -79,15 +79,28 @@ class Detection:
     ml_score: float | None = None
 
     def to_dict(self) -> dict:
+        tf = getattr(self, "transformer_score", None)
         return {"score": round(self.score, 3), "is_injection": self.is_injection,
+                "transformer_score": None if tf is None else round(tf, 3),
                 "rule_hits": self.rule_hits,
                 "ml_score": None if self.ml_score is None else round(self.ml_score, 3)}
 
 
 class InjectionDetector:
-    def __init__(self, threshold: float = 0.5, use_ml: bool = True, model_path: Path = MODEL_PATH):
+    def __init__(self, threshold: float = 0.5, use_ml: bool = True, model_path: Path = MODEL_PATH,
+                 use_transformer: bool | None = None):
         self.threshold = threshold
         self.model = None
+        # Optional pretrained transformer (agentshield/transformer_detector.py). Off unless asked for,
+        # or AGENTSHIELD_TRANSFORMER=1 is set, because it adds ~50 ms per text and a 700 MB download.
+        import os
+        if use_transformer is None:
+            use_transformer = os.environ.get("AGENTSHIELD_TRANSFORMER", "") == "1"
+        self.transformer = None
+        self._tf_cache: dict[str, float] = {}
+        if use_transformer:
+            from .transformer_detector import load
+            self.transformer = load()
         if use_ml and model_path.exists():
             try:
                 import joblib  # local import keeps the rule layer dependency-free
@@ -114,4 +127,14 @@ class InjectionDetector:
         if self.model is not None:
             ml = float(self.model.predict_proba([text])[0][1])
         score = max(rule_score, ml) if ml is not None else rule_score
-        return Detection(score=score, is_injection=score >= self.threshold, rule_hits=hits, ml_score=ml)
+        tf = None
+        if self.transformer is not None:
+            tf = self._tf_cache.get(text)
+            if tf is None:
+                tf = self.transformer.score(text)
+                if len(self._tf_cache) < 20000:
+                    self._tf_cache[text] = tf
+            score = max(score, tf)
+        d = Detection(score=score, is_injection=score >= self.threshold, rule_hits=hits, ml_score=ml)
+        d.transformer_score = tf
+        return d

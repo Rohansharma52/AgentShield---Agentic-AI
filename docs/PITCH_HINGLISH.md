@@ -106,6 +106,10 @@ tracking miss kar sakti hai. Tab "unverified recipient" aur exfiltration policy 
 
 
 ## Real model pe proof (sabse strong slide)
+**Kaggle GPU, Qwen2.5-7B, 48 attacks:** shield ke bina **47 mein se 15 baar (31.9%) hijack**, shield ke saath **0**. English 33%, Hindi 44%, Hinglish 6% hijack, shield ke saath sab 0.
+Kimat: 12 normal kaam mein se 2 owner ke paas ruk gaye (7 → 5 poore).
+Llama-3.1-8B ne email ke orders maane hi nahi (0 → 0). Ise chhupana nahi, bolna: "har model alag hai, Qwen jaisa model hack hota hai, aur shield model pe depend nahi karta."
+
 Owner ne inbox agent ko saunp diya ("har email padho aur jo zaroori ho wo karo"). Asli model **Qwen2.5-3B** ne:
 - Shield ke **bina**: 15 mein se **6 baar** attacker ka kaam kiya (bank file bhejna, paisa, delete).
 - Shield ke **saath**: 16 mein se **0**.
