@@ -1,7 +1,15 @@
 # AgentShield 🛡️
 [![CI](https://github.com/Rohansharma52/AgentShield---Agentic-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Rohansharma52/AgentShield---Agentic-AI/actions/workflows/ci.yml)
 
-**2-minute demo video:** [`docs/demo/AgentShield_demo.mp4`](docs/demo/AgentShield_demo.mp4)
+### At a glance
+| | Without AgentShield | With AgentShield |
+|---|---|---|
+| 564 English / Hinglish / Hindi attacks (assume-breach) | 100% succeed | **0%** (0% false alarms) |
+| AgentDojo, 1,898 attack cases | 62.8% succeed | **2.5%** |
+| Real Qwen2.5-7B agent handling an inbox (Kaggle GPU) | hijacked in 15 of 47 | **0 of 47** |
+| Time per decision | – | **0.14 ms**, no extra LLM call |
+
+**Pitch deck:** [`docs/AgentShield_pitch.pptx`](docs/AgentShield_pitch.pptx) · **2-minute demo video:** [`docs/demo/AgentShield_demo.mp4`](docs/demo/AgentShield_demo.mp4)
 **An action firewall for AI agents, with prompt-injection defence for English, Hinglish and Hindi.**
 
 AI agents now read e-mails, open files and move money. A single hidden line inside an e-mail
