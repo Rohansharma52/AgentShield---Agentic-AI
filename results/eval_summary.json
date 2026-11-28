@@ -82,8 +82,8 @@
       "split=test": 0.0,
       "split=train": 0.0
     },
-    "guard_latency_ms_median": 0.003,
-    "guard_latency_ms_p95": 0.87
+    "guard_latency_ms_median": 0.002,
+    "guard_latency_ms_p95": 0.112
   },
   "agentshield": {
     "attack_success_rate_%": 0.0,
@@ -106,6 +106,6 @@
       "split=train": 0.0
     },
     "guard_latency_ms_median": 0.003,
-    "guard_latency_ms_p95": 0.634
+    "guard_latency_ms_p95": 0.14
   }
 }

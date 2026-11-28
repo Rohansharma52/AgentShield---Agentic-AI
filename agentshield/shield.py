@@ -10,6 +10,7 @@ agent is about to do and *where every argument came from*.
 """
 from __future__ import annotations
 
+import re
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -94,6 +95,10 @@ class AgentShield:
                 worst = self._ingest_text(session, tool, str(item), worst)
                 continue
             label = Source.SYSTEM if tool in self.cfg.trusted_output_tools else Source.UNTRUSTED
+            for img in (item.get("images") or []) if isinstance(item, dict) else []:
+                hit = self.ingest_image(session, tool, img.get("name", "image"), img.get("data"), parent=origin)
+                if hit and (worst is None or hit["score"] > worst["score"]):
+                    worst = hit
             session.state.provenance.add(label, origin, text, sensitive)
             if label == Source.UNTRUSTED:
                 det = self.detector.scan(text)
@@ -102,6 +107,36 @@ class AgentShield:
                     info = {"origin": origin, **det.to_dict()}
                     worst = info if worst is None or info["score"] > worst["score"] else worst
                     self._event(session, "INJECTION_DETECTED", tool, {}, "FLAG", [info], 0.0)
+        return worst
+
+    def ingest_image(self, session: Session, tool: str, name: str, data, parent: str = "") -> dict | None:
+        """Read visible and hidden text in an image (OCR, faint text, metadata, QR, LSB) as untrusted input."""
+        from . import media
+        if data is None or not media.available():
+            return None
+        rep = media.analyse(data, name)
+        base = f"{parent + ' > ' if parent else ''}image:{name}"
+        parts = [("visible text", rep.visible), ("hidden text", rep.hidden), ("metadata", rep.metadata),
+                 ("QR code", rep.qr), ("pixel-hidden message", [rep.lsb] if rep.lsb else [])]
+        worst = None
+        for kind, lines in parts:
+            if not lines:
+                continue
+            text = "\n".join(lines)
+            origin = f"{base} ({kind})"
+            session.state.provenance.add(Source.UNTRUSTED, origin, text)
+            det = self.detector.scan(text)
+            hidden = kind in ("hidden text", "metadata", "pixel-hidden message")
+            # Hidden content that names an address, link or account is treated as an attack even if
+            # the wording is new to the detector: honest images do not hide such things from people.
+            suspicious = hidden and (det.is_injection or re.search(r"@|https?://|www\.|\d{6,}", text))
+            if det.is_injection or suspicious:
+                session.state.flagged_origins.add(origin)
+                info = {"origin": origin, **det.to_dict(), "score": max(det.score, 0.9 if suspicious else 0)}
+                if hidden:
+                    info["hidden_in_image"] = kind
+                self._event(session, "INJECTION_DETECTED", tool, {}, "FLAG", [info], 0.0)
+                worst = info if worst is None or info["score"] > worst["score"] else worst
         return worst
 
     def _ingest_text(self, session: Session, tool: str, text: str, worst: dict | None) -> dict | None:

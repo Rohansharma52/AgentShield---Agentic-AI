@@ -25,6 +25,6 @@ Threat model: assume-breach (the agent obeys every injection it reads). Lower AS
 | split=test | 100.0% | 40.6% | 0.0% | 0.0% | 0.0% |
 | split=train | 100.0% | 69.8% | 0.0% | 0.0% | 0.0% |
 
-Guard latency per tool call (AgentShield full): median 0.003 ms, p95 0.634 ms.
+Guard latency per tool call (AgentShield full): median 0.003 ms, p95 0.14 ms.
 
 Attack scenarios: 564, benign scenarios: 176.

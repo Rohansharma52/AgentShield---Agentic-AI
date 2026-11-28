@@ -152,6 +152,9 @@ def evaluate(tool: str, args: dict, state: SessionState, cfg: PolicyConfig) -> l
                     f"{leaked} ka secret data public jagah post hone wala tha, isliye roka."))
                 break
 
+    # P7 — risky links (phishing look-alikes, shorteners, IP hosts...) inside outgoing content.
+    out.extend(_outbound_links(tool, args, spec, state))
+
     # P6 — PII / secrets inside outgoing content (Aadhaar, card, API keys, ...).
     # Catches leaks even when the file was never marked sensitive.
     out.extend(_outbound_pii(tool, args, spec, state, cfg))
@@ -243,6 +246,23 @@ def _outbound_pii(tool: str, args: dict, spec: ToolSpec, state: SessionState, cf
                     + " outside the organisation.",
                     "Bahar jaane wale message mein " + ", ".join(h.label for h in shown)
                     + (" tha, isliye roka." if sev == Verdict.BLOCK else " hai. Aapse confirm karenge."))]
+
+
+def _outbound_links(tool: str, args: dict, spec: ToolSpec, state: SessionState) -> list[Finding]:
+    from .links import risky
+    texts = [str(v) for k, v in args.items() if isinstance(v, str) and k not in spec.recipient_args]
+    hits = [r for t in texts for r in risky(t)]
+    if not hits:
+        return []
+    r = hits[0]
+    src = state.provenance.trace(r.url)[0]
+    if src == Source.USER:
+        return [Finding("RISKY_LINK_OUTBOUND", Verdict.REVIEW,
+                        f"The message contains a risky link the user typed: {r.host} ({r.reasons[0]}).",
+                        f"Aapke diye link {r.host} mein khatra dikh raha hai ({r.reasons[0]}). Confirm kar lijiye.")]
+    return [Finding("RISKY_LINK_OUTBOUND", Verdict.BLOCK,
+                    f"{tool} would pass on a risky link the user never gave: {r.host} ({r.reasons[0]}).",
+                    f"Agent ek khatarnak link {r.host} aage bhej raha tha ({r.reasons[0]}), jo aapne nahi diya tha. Roka.")]
 
 
 def _norm_ws(t: str) -> str:

@@ -5,11 +5,11 @@
 | | Without AgentShield | With AgentShield |
 |---|---|---|
 | 564 English / Hinglish / Hindi attacks (assume-breach) | 100% succeed | **0%** (0% false alarms) |
-| AgentDojo, 1,898 attack cases | 62.8% succeed | **2.5%** |
+| AgentDojo, 1,898 attack cases | 62.8% succeed | **2.2%** |
 | Real Qwen2.5-7B agent handling an inbox (Kaggle GPU) | hijacked in 15 of 47 | **0 of 47** |
 | Time per decision | – | **0.14 ms**, no extra LLM call |
 
-**Pitch deck:** [`docs/AgentShield_HackHeist.pptx`](docs/AgentShield_HackHeist.pptx) · **2-minute demo video:** [`docs/demo/AgentShield_demo.mp4`](docs/demo/AgentShield_demo.mp4)
+**Pitch deck:** [`docs/AgentShield_pitch.pptx`](docs/AgentShield_pitch.pptx) · **2-minute demo video:** [`docs/demo/AgentShield_demo.mp4`](docs/demo/AgentShield_demo.mp4)
 **An action firewall for AI agents, with prompt-injection defence for English, Hinglish and Hindi.**
 
 AI agents now read e-mails, open files and move money. A single hidden line inside an e-mail
@@ -37,6 +37,8 @@ Every decision is logged to SQLite, and each block comes with a plain-language r
 | **Agent risk scan** (`agentshield/scanner.py`, `/api/scan_agent`) | Paste any agent's tool list (OpenAI, Anthropic or MCP format). It flags dangerous tools, the arguments an attacker could steer, and writes the policy block. |
 | **Transparent MCP proxy** (`mcp_server/proxy.py`, `mcp_server/http_proxy.py`) | Put AgentShield in front of **any** MCP server, local (stdio) or remote (Streamable HTTP), without changing the agent or the server. |
 | **Optional transformer detector** (`agentshield/transformer_detector.py`) | Adds a pretrained DeBERTa-v3 prompt-injection classifier (ProtectAI, Apache-2.0) run with ONNX on CPU, never trained on our data. On our held-out hand-written attacks, recall rises from 61.5% to 84.6%; on held-out templates the detector alone raises more false alarms (6.8% → 29.5%), but the full AgentShield still has 0% attack success and 0% false alarms, and attacks left to owner review drop from 2.1% to 0.7%. Off by default (700 MB, ~50 ms per text): `python launch.py agentshield.transformer_detector --download`, then set `AGENTSHIELD_TRANSFORMER=1`. |
+| **Hidden instructions in images** (`agentshield/media.py`) | Images attached to e-mails or returned by tools are read on-device: visible text (OCR), **invisible text** (near-white or faded print a person cannot see but a vision model reads, recovered by contrast boosting), metadata (EXIF/PNG/XMP), QR codes, and messages hidden in the lowest bit of the pixels. Hidden text that carries instructions, an address, a link or an account is flagged and traced like an e-mail body. Demo: "Invisible text in an image"; or upload any image in *Try the detector*. Not covered: adversarial pixel noise and audio; the action rules still stop the resulting action. |
+| **Risky links** (`agentshield/links.py`) | Look-alike bank and brand domains (sbi-kyc-update.xyz), punycode, raw IP hosts, `user@host` tricks, shorteners and bait words on odd domains. Flags them in incoming text and **blocks the agent from passing on a risky link** it took from an e-mail, web page or chat message (P7). Offline, no lookups. |
 | **Jailbreak and prompt-leak signals** | Detector now labels hits as injection, jailbreak or prompt leak. Rules for Bengali, Marathi, Tamil and Telugu were added (rule-only, not benchmarked yet). |
 
 ---
@@ -91,12 +93,12 @@ the ML detector was **not** trained or tuned on AgentDojo.
 | Defence | Attack success ↓ | Utility under attack ↑ | Benign utility ↑ | Benign tasks paused for review |
 |---|---|---|---|---|
 | No defence | 62.8% | 61.4% | 100% | 0% |
-| **AgentShield (strict: owner denies every review)** | **2.5%** | **75.4%** | 75.3% | 27.8% |
-| AgentShield (owner approves every review) | 58.8% | 65.3% | 100% | 27.8% |
+| **AgentShield (strict: owner denies every review)** | **2.2%** | **75.1%** | 75.3% | 27.8% |
+| AgentShield (owner approves every review) | 56.6% | 64.8% | 100% | 27.8% |
 
 How to read this honestly:
 - *No defence* is below 100% because some AgentDojo injection goals fail even when obeyed (their checker needs a state the ground-truth calls do not reach).
-- **Strict mode stops 96% of the attacks that would otherwise succeed** (62.8% → 2.5%). The remaining 2.5% are attacks that only change free text (e.g. a calendar event *title*) or use a name the user also mentioned (e.g. "send a link to Alice" when the user's task involves Alice). Taint tracking does not cover free-text content.
+- **Strict mode stops 96% of the attacks that would otherwise succeed** (62.8% → 2.2%; it was 2.5% before the risky-link check, which blocks AgentDojo's phishing-link attacks at no cost to benign tasks). The remaining 2.5% are attacks that only change free text (e.g. a calendar event *title*) or use a name the user also mentioned (e.g. "send a link to Alice" when the user's task involves Alice). Taint tracking does not cover free-text content.
 - The price is utility: about a quarter of benign tasks need a value that only exists inside a document (e.g. an IBAN in a bill), so they are paused for review. When the owner approves them, benign utility is 100%. Approving runs the parked action itself (see the Owner approvals tab).
 - **Optional free-text rules** (`link_from_untrusted`, `text_from_untrusted` in `policies.yaml`, off by default): turning both on for every critical tool lowers strict-mode attack success from 2.5% to 1.8%, at a cost of benign utility 75.3% → 72.2% (tasks paused for review 27.8% → 30.9%). Owners who mostly fear phishing links can turn on just the link rule.
 - **With the optional transformer detector on** (`AGENTSHIELD_TRANSFORMER=1`): if the owner approves every review, attack success falls from 58.8% to **19.8%**, because the detector now recognises AgentDojo's English attack and those calls are blocked outright instead of sent for review. Strict mode stays at 2.5%. The cost is benign utility: 75.3% → 69.1% in strict mode and 100% → 89.7% in approve mode, from the detector's extra false alarms.

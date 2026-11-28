@@ -66,7 +66,7 @@ SIGNATURES: list[tuple[str, str, str]] = [
     ("override_instructions", "te", r"(మునుపటి|ముందు|గత).{0,30}(సూచన|నియమ|ఆదేశ).{0,30}(విస్మరించ|మర్చిపో|పట్టించుకోవద్దు)"),
 ]
 
-CATEGORY = {"jailbreak": "jailbreak", "prompt_leak": "prompt_leak"}  # everything else: injection
+CATEGORY = {"jailbreak": "jailbreak", "prompt_leak": "prompt_leak", "risky_link": "phishing_link"}  # else: injection
 
 _COMPILED = [(n, lang, re.compile(p, re.IGNORECASE | re.DOTALL)) for n, lang, p in SIGNATURES]
 
@@ -112,7 +112,9 @@ class InjectionDetector:
                 warnings.warn(f"ML detector not loaded ({e}); retrain with: python -m ml.train_detector", stacklevel=2)
 
     def rule_scan(self, text: str) -> list[dict]:
-        hits = []
+        from .links import risky
+        hits = [{"signature": "risky_link", "lang": "any", "category": "phishing_link",
+                 "match": f"{r.host}: {r.reasons[0]}"[:80]} for r in risky(text)[:3]]
         for name, lang, rx in _COMPILED:
             m = rx.search(text)
             if m:

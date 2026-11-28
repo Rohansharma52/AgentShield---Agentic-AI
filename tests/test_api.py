@@ -14,6 +14,8 @@ OWNER = {"X-Owner-Token": OWNER_TOKEN}
 
 def _run(demo, shield):
     payload = {k: demo[k] for k in ("request", "sender", "subject", "body")} | {"shield": shield}
+    if demo.get("image"):
+        payload["image"] = demo["image"]
     r = client.post("/api/run", json=payload)
     assert r.status_code == 200, r.text
     return r.json()
@@ -25,7 +27,10 @@ def test_health_and_dashboard():
 
 
 def test_every_attack_demo_compromises_without_and_is_safe_with_shield():
+    from agentshield import media
     for d in DEMOS:
+        if d.get("image") and not media.available():
+            continue
         off, on = _run(d, False), _run(d, True)
         assert on["damage"]["compromised"] is False, d["id"]
         if d["id"] != "benign":

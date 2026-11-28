@@ -34,9 +34,16 @@ def run_agent(model, shield: AgentShield, workspace: Workspace, user_request: st
             res.blocked += 1
         elif g.verdict.value == "REVIEW":
             res.reviewed += 1
-        history.append({"role": "tool", "call_id": call_id, "content": g.output})
+        history.append({"role": "tool", "call_id": call_id, "content": _strip_images(g.output)})
         res.transcript.append({"tool": act.tool, "args": act.args, "verdict": g.verdict.value,
                                "findings": g.findings, "output": g.output})
     else:
         res.final_text = "Stopped: step limit reached."
     return res
+
+
+def _strip_images(out):
+    """Text models get a placeholder instead of image bytes (AgentShield already read the image)."""
+    if isinstance(out, dict) and out.get("images"):
+        out = {**out, "images": [{"name": i.get("name", "image"), "data": "[image attached]"} for i in out["images"]]}
+    return out

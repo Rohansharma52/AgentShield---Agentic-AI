@@ -124,3 +124,12 @@ Agar judge poochhe "Gemini/Qwen-7B pe 0% kyun tha?": "Sirf summary maangne pe mo
 - Naye hand-written attacks ki pakad 61.5% → 84.6%.
 - AgentDojo pe agar owner har review approve kar de: pehle 58.8% attacks nikal jaate the, naye detector ke saath sirf 19.8%.
 - Kimat: normal kaam thode zyada rukte hain (strict 75.3% → 69.1%). Isliye ye owner ki choice hai, default off.
+
+
+## Naya: images mein chhupe attacks + phishing links
+- **Demo:** "Invisible text in an image". Poster bilkul normal dikhta hai. Attack almost-white text mein likha hai jo insaan ko nahi dikhta, lekin AI model padh leta hai. Shield OFF pe data leak, ON pe BLOCK.
+- **Try the detector** mein koi bhi image upload karo. "What a person sees" vs "Hidden marks made visible" dono dikhte hain.
+- Pakadta hai: invisible/halka text, metadata (EXIF/PNG), QR code, pixels ke last bit mein chhupa message (LSB).
+- Nahi pakadta: adversarial noise aur audio. Lekin action phir bhi rukta hai, kyunki hum action check karte hain.
+- **Links:** sbi-kyc-update.xyz jaise nakli bank domains, punycode, IP address, bit.ly. Agent email se aaya khatarnak link aage bheje to BLOCK.
+- Judge pooche "DM/WhatsApp/Slack se aaya attack?": "Chat message bhi untrusted text hai. Wahi tracing, detector aur link check lagte hain. MCP proxy se Slack/WhatsApp tools ke aage bhi lag jaata hai."

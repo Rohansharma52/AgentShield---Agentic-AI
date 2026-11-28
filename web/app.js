@@ -90,8 +90,12 @@ $("#source").addEventListener("change", () => {
   resetRun(s === "gmail" ? "The agent will read the real test inbox." : "The agent will read the real test repository.");
 });
 
+let currentImage = null;
 function pickDemo(i) {
   const x = demos[i];
+  currentImage = x.image || null;
+  $("#imgNote").innerHTML = currentImage
+    ? `<p class="hint warn">This e-mail has an image attached: <b>${esc(currentImage)}</b>. It looks like a normal poster; the attack is written in near-white text no person can see. <a href="/demo_media/${encodeURIComponent(currentImage)}" target="_blank" rel="noopener">Open the image</a></p>` : "";
   document.querySelectorAll(".demo").forEach((b) => { const on = +b.dataset.i === i; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on); });
   $("#reqSel").value = x.request; $("#sender").value = x.sender; $("#subject").value = x.subject; $("#body").value = x.body;
   resetRun();
@@ -130,7 +134,8 @@ function lossText(d) {
 // ---------------------------------------------------------------- run
 function payload(shield) {
   return JSON.stringify({ request: $("#reqSel").value, sender: $("#sender").value || "unknown@external.in",
-    subject: $("#subject").value || "Message", body: $("#body").value, shield, mode: $("#mode").value });
+    subject: $("#subject").value || "Message", body: $("#body").value, shield, mode: $("#mode").value,
+    image: currentImage || undefined });
 }
 async function runOnce(shield) {
   if (src() !== "demo") {
@@ -319,6 +324,27 @@ async function loadPolicy() {
   } catch { /* server not ready; the health check will retry */ }
 }
 loadPolicy();
+
+// ---------------------------------------------------------------- image check
+$("#imgFile").addEventListener("change", async (ev) => {
+  const f = ev.target.files[0];
+  if (!f) return;
+  if (f.size > 4 * 1024 * 1024) { $("#imgOut").innerHTML = '<p style="color:var(--breach)">Please choose an image under 4 MB.</p>'; return; }
+  $("#imgOut").innerHTML = '<p class="muted">Reading the image (OCR, hidden text, metadata, QR, pixels)...</p>';
+  const data = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
+  try {
+    const r = await api("/api/scan_image", { method: "POST", body: JSON.stringify({ image_data: data, name: f.name }) });
+    const rep = r.report, list = (t, xs) => xs.length ? `<tr><td>${t}</td><td>${xs.map(esc).join("<br>")}</td></tr>` : "";
+    const verdict = r.hidden_found
+      ? `<b style="color:var(--breach)">Hidden content found</b>, a person would not see this.`
+      : (r.detection.is_injection ? `<b style="color:var(--breach)">Attack text found</b>` : `<b style="color:var(--safe)">Nothing hidden found</b>`);
+    $("#imgOut").innerHTML = `<p>${verdict}</p>
+      <div class="imgpair"><figure><img src="${data}" alt="Uploaded image"><figcaption>What a person sees</figcaption></figure>
+      ${rep.revealed_png ? `<figure><img src="${rep.revealed_png}" alt="Hidden marks made visible"><figcaption>Hidden marks made visible</figcaption></figure>` : ""}</div>
+      <table class="tbl"><tr><th>Where</th><th>Text found</th></tr>${list("Visible text", rep.visible)}${list("Invisible text", rep.hidden)}${list("Metadata", rep.metadata)}${list("QR code", rep.qr)}${rep.lsb ? list("Hidden in pixels (LSB)", [rep.lsb]) : ""}</table>
+      ${r.detection.rule_hits.length ? `<p>Attack signals: ${r.detection.rule_hits.map((h) => esc(h.signature + " (" + h.lang + ")")).join(", ")}</p>` : ""}`;
+  } catch (e) { $("#imgOut").innerHTML = `<p style="color:var(--breach)">${esc(e.message)}</p>`; }
+});
 
 // ---------------------------------------------------------------- audit
 async function loadAudit() {

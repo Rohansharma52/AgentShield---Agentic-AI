@@ -207,3 +207,8 @@ pre.code{background:var(--card);border:1px solid var(--line);border-radius:var(-
 .ok{color:var(--safe)}.warn-text{color:var(--review)}
 .keyform{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0;padding:12px 14px;background:var(--review-soft);border-radius:var(--r)}
 .keyform label{flex-basis:100%}.keyform input{flex:1;min-width:220px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.imgpair{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0}
+.imgpair figure{margin:0;flex:1;min-width:240px}
+.imgpair img{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff}
+.imgpair figcaption{font-size:13px;color:var(--ink-2);margin-top:4px}
+#imgFile{margin:8px 0}
