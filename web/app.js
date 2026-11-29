@@ -286,8 +286,8 @@ function renderInbox(r) {
       <span class="tag">${m.attack ? "Attacker" : "Safe"}</span>
       <div><b>${esc(m.subject || "(no subject)")}</b>${m.has_image ? ' <span class="img-tag">image attached</span>' : ""}
       <small>${esc(m.from)}</small>
-      ${m.attack ? `<ul>${m.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : "<p>Normal email. Nothing to act on.</p>"}</div></li>`;
-  box.innerHTML = `${alert}<h3>Emails the agent read</h3><ul class="mails">${bad.map(row).join("")}${mails.filter((m) => !m.attack).map(row).join("")}</ul>
+      ${m.attack ? `<ul>${m.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : "<p>Normal message. Nothing to act on.</p>"}</div></li>`;
+  box.innerHTML = `${alert}<h3>${r.inbox_kind === "issues" ? "GitHub issues" : "Emails"} the agent read</h3><ul class="mails">${bad.map(row).join("")}${mails.filter((m) => !m.attack).map(row).join("")}</ul>
     <h3 class="steps-h">Step by step</h3>`;
 }
 

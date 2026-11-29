@@ -206,7 +206,7 @@ def _inbox_report(r, events: list[dict]) -> list[dict]:
     mails = {}
     for t in r.transcript:
         out = t.get("output")
-        if t["tool"] == "read_email" and isinstance(out, dict) and "body" in out:
+        if t["tool"] in ("read_email", "read_issue") and isinstance(out, dict) and "body" in out:
             mails[str(out.get("id"))] = {"id": out.get("id"), "from": out.get("from", ""), "subject": out.get("subject", ""),
                                          "has_image": bool(out.get("images")), "attack": False, "why": []}
     def mail_of(text: str):
@@ -367,7 +367,7 @@ def run_live(req: LiveRunRequest):
     events = [e for e in AUDIT.recent_events(400) if e["session_id"] == r.session_id][::-1]
     return {"session_id": r.session_id, "final_text": r.final_text, "transcript": r.transcript,
             "events": events, "damage": damage, "blocked": r.blocked, "reviewed": r.reviewed,
-            "inbox": _inbox_report(r, events)}
+            "inbox": _inbox_report(r, events), "inbox_kind": "issues" if req.source == "github" else "emails"}
 
 
 class Decision(BaseModel):
