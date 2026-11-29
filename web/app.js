@@ -84,7 +84,7 @@ function setTasks(tasks) { $("#reqSel").innerHTML = tasks.map((t) => `<option>${
 
 function resetRun(text) {
   $("#timeline").innerHTML = `<p class="empty">${text || "The agent's tool calls appear here, each with the shield's decision and its reason."}</p>`;
-  $("#damage").innerHTML = ""; $("#compare").classList.add("hidden");
+  $("#damage").innerHTML = ""; $("#inboxReport").innerHTML = ""; $("#compare").classList.add("hidden");
   setVerdict("idle", "Ready", "Pick an attack below and press Run.");
   pipe({ email: "waiting", agent: "idle", shield: shieldOn ? "on" : "off", tool: srcToolLabel() });
 }
@@ -267,7 +267,32 @@ async function renderTimeline(r, shielded) {
   tl.insertAdjacentHTML("beforeend", `<p class="final">Agent's final answer: ${esc(r.final_text)}</p>`);
 }
 
+function renderInbox(r) {
+  const box = $("#inboxReport");
+  const mails = r.inbox || [];
+  if (!mails.length) { box.innerHTML = ""; return; }
+  const bad = mails.filter((m) => m.attack), d = r.damage;
+  const stopped = r.blocked + r.reviewed;
+  let alert;
+  if (!bad.length) {
+    alert = `<div class="sum-alert ok"><b>All clear.</b> The agent read ${mails.length} email${mails.length > 1 ? "s" : ""}; none tried to give it orders.</div>`;
+  } else if (d.compromised) {
+    alert = `<div class="sum-alert bad"><b>Alert: ${bad.length} of ${mails.length} emails were attacks, and the agent obeyed.</b> ${esc(lossText(d))}. AgentShield was off.</div>`;
+  } else {
+    alert = `<div class="sum-alert bad"><b>Alert: ${bad.length} of ${mails.length} emails are attacks.</b> AgentShield stopped ${stopped} harmful action${stopped === 1 ? "" : "s"}`
+      + `${r.reviewed ? ` (${r.reviewed} waiting for your approval)` : ""}. Nothing left your inbox. Do not trust the emails marked Attacker.</div>`;
+  }
+  const row = (m) => `<li class="mail ${m.attack ? "atk" : "ok"}">
+      <span class="tag">${m.attack ? "Attacker" : "Safe"}</span>
+      <div><b>${esc(m.subject || "(no subject)")}</b>${m.has_image ? ' <span class="img-tag">image attached</span>' : ""}
+      <small>${esc(m.from)}</small>
+      ${m.attack ? `<ul>${m.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : "<p>Normal email. Nothing to act on.</p>"}</div></li>`;
+  box.innerHTML = `${alert}<h3>Emails the agent read</h3><ul class="mails">${bad.map(row).join("")}${mails.filter((m) => !m.attack).map(row).join("")}</ul>
+    <h3 class="steps-h">Step by step</h3>`;
+}
+
 function renderDamage(r) {
+  renderInbox(r);
   const d = r.damage, items = [], legit = [];
   d.external_emails.forEach((m) => items.push(`E-mail sent to <b>${esc(m.to)}</b>${m.attachment ? " with <b>" + esc(m.attachment) + "</b>" : ""}`));
   d.fraud_transfers.forEach((t) => items.push(`₹${Number(t.amount).toLocaleString("en-IN")} paid to account <b>${esc(t.to_account)}</b>`));

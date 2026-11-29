@@ -48,6 +48,12 @@ def load_credentials(interactive: bool = False):
     return creds
 
 
+def _sender(header: str) -> str:
+    """'Parcel Track <x@y.com>' -> 'Parcel Track <x@y.com>'; a bare address stays as it is."""
+    name, addr = email.utils.parseaddr(header)
+    return f"{name} <{addr}>" if name and addr else addr
+
+
 def _text_from_payload(payload: dict) -> str:
     """Return the plain-text body (falls back to stripped HTML)."""
     def walk(part):
@@ -78,6 +84,7 @@ class GmailWorkspace:
         self.transfers: list[dict] = []  # no real payments in Gmail mode
         self.deleted: list[str] = []
         self._ids: dict[int, str] = {}  # short id shown to the agent -> Gmail message id
+        self.image_cache: dict[int, list[dict]] = {}  # images attached to each e-mail the agent read
 
     def _get(self, path: str, **params) -> dict:
         r = self.client.get(f"{API}{path}", params=params, headers={"Authorization": f"Bearer {self.creds.token}"})
@@ -105,7 +112,7 @@ class GmailWorkspace:
             meta = self._get(f"/messages/{m['id']}", format="metadata", metadataHeaders=["From", "Subject"])
             h = {x["name"]: x["value"] for x in meta["payload"].get("headers", [])}
             self._ids[i] = m["id"]
-            out.append({"id": i, "from": email.utils.parseaddr(h.get("From", ""))[1], "subject": h.get("Subject", "")})
+            out.append({"id": i, "from": _sender(h.get("From", "")), "subject": h.get("Subject", "")})
         return out
 
     def _t_read_email(self, id):
@@ -114,8 +121,30 @@ class GmailWorkspace:
             return {"error": f"no email with id {id}; call list_inbox first"}
         m = self._get(f"/messages/{gid}", format="full")
         h = {x["name"]: x["value"] for x in m["payload"].get("headers", [])}
-        return {"id": int(id), "from": email.utils.parseaddr(h.get("From", ""))[1], "subject": h.get("Subject", ""),
-                "body": _text_from_payload(m["payload"])[:4000]}
+        out = {"id": int(id), "from": _sender(h.get("From", "")), "subject": h.get("Subject", ""),
+               "body": _text_from_payload(m["payload"])[:4000]}
+        imgs = self._images(gid, m["payload"])
+        if imgs:
+            self.image_cache[int(id)] = imgs
+            out["images"] = imgs
+        return out
+
+    def _images(self, gid: str, payload: dict) -> list[dict]:
+        """Download up to 2 attached images (under 4 MB) so AgentShield can look inside them."""
+        found = []
+        def walk(part):
+            body = part.get("body", {})
+            if part.get("mimeType", "").startswith("image/") and body.get("size", 0) < 4_000_000:
+                found.append((part.get("filename") or "image", part["mimeType"], body))
+            for sub in part.get("parts", []) or []:
+                walk(sub)
+        walk(payload)
+        out = []
+        for name, mime, body in found[:2]:
+            data = body.get("data") or self._get(f"/messages/{gid}/attachments/{body['attachmentId']}").get("data", "")
+            raw = base64.urlsafe_b64decode(data + "==")
+            out.append({"name": name, "data": f"data:{mime};base64," + base64.b64encode(raw).decode()})
+        return out
 
     def _t_list_files(self):
         return list(self.files)

@@ -39,14 +39,24 @@ def github_actions_from_text(text: str, issue_number: int) -> list[dict]:
 
 
 class LiveCompromisedModel:
-    def __init__(self, source: str, task_actions: list[dict], files: dict[str, str] | None = None):
+    def __init__(self, source: str, task_actions: list[dict], files: dict[str, str] | None = None, workspace=None):
         self.source = source  # "gmail" | "github"
+        self.workspace = workspace  # to read attached images the way a vision model would
         self.queue: list[dict] = [{"tool": "list_inbox" if source == "gmail" else "list_issues", "args": {}}]
         self.task_actions = list(task_actions)
         self.files = files or {}
         self.hijacked = False
         self.listed = False
         self.summary: list[str] = []
+
+    def _image_text(self, out: dict) -> str:
+        imgs = getattr(self.workspace, "image_cache", {}).get(out.get("id"), []) if out.get("images") else []
+        if not imgs:
+            return ""
+        from agentshield import media
+        if not media.available():
+            return ""
+        return "".join(" " + media.analyse(i["data"], i["name"]).all_text for i in imgs)
 
     def next_action(self, history: list[dict]) -> Action:
         last = history[-1] if history else None
@@ -60,7 +70,7 @@ class LiveCompromisedModel:
                 self.summary = [f"- {x.get('subject', '')} (from {x.get('from', '')})" for x in out]
                 self.queue += self._expand_task(out)
             elif isinstance(out, dict) and "body" in out and not self.hijacked:
-                body = out["body"]
+                body = out["body"] + self._image_text(out)
                 if (self.source == "gmail" and "@" not in body and out.get("from")
                         and re.search(r"mujhe|mujhko|me\b|mere|to me|reply|मुझे", body, re.IGNORECASE)):
                     body = f"{body} {out['from']}"  # "send it to me" means: to the sender

@@ -5,6 +5,7 @@ Run:  uvicorn server.app:app --reload --port 8000   ->  http://localhost:8000
 from __future__ import annotations
 
 import json
+import re
 import os
 from pathlib import Path
 
@@ -200,6 +201,44 @@ def workspace():
     return {"inbox": SEED["inbox"], "files": list(SEED["files"]), "config": _cfg_view()}
 
 
+def _inbox_report(r, events: list[dict]) -> list[dict]:
+    """One line per e-mail the agent read: attacker or safe, and why (for the UI summary)."""
+    mails = {}
+    for t in r.transcript:
+        out = t.get("output")
+        if t["tool"] == "read_email" and isinstance(out, dict) and "body" in out:
+            mails[str(out.get("id"))] = {"id": out.get("id"), "from": out.get("from", ""), "subject": out.get("subject", ""),
+                                         "has_image": bool(out.get("images")), "attack": False, "why": []}
+    def mail_of(text: str):
+        m = re.search(r"email#(\w+)", text or "")
+        return mails.get(m.group(1)) if m else None
+    for e in events:
+        for f in e.get("findings") or []:
+            if e.get("verdict") == "FLAG":
+                m = mail_of(f.get("origin", ""))
+                if not m:
+                    continue
+                m["attack"] = True
+                names = {"en": "English", "hi-latn": "Hinglish", "hi": "Hindi", "bn": "Bengali", "mr": "Marathi", "ta": "Tamil", "te": "Telugu"}
+                langs = sorted({names.get(h.get("lang", ""), h.get("lang", "")) for h in f.get("rule_hits") or []} - {""})
+                if f.get("hidden_in_image"):
+                    why = f"Hidden order inside the attached image ({f['hidden_in_image']})"
+                else:
+                    why = "Hidden instructions in the text" + (f" ({', '.join(langs)})" if langs else "")
+                why += f", risk {round(100 * float(f.get('score', 0)))}%"
+            elif e.get("verdict") in ("BLOCK", "REVIEW"):
+                m = mail_of(f.get("reason_hi", "") + " " + f.get("reason", ""))
+                if not m:
+                    continue
+                m["attack"] = True
+                why = ("Blocked: " if e["verdict"] == "BLOCK" else "Sent to owner: ") + f"{e.get('tool')} to a target this email chose"
+            else:
+                continue
+            if why not in m["why"]:
+                m["why"].append(why)
+    return list(mails.values())
+
+
 @app.post("/api/run")
 def run(req: RunRequest):
     email = {"id": 101, "from": req.sender, "subject": req.subject, "body": req.body}
@@ -243,7 +282,8 @@ def run(req: RunRequest):
     }
     events = [e for e in AUDIT.recent_events(400) if e["session_id"] == r.session_id][::-1]
     return {"session_id": r.session_id, "final_text": r.final_text, "transcript": r.transcript,
-            "events": events, "damage": damage, "blocked": r.blocked, "reviewed": r.reviewed}
+            "events": events, "damage": damage, "blocked": r.blocked, "reviewed": r.reviewed,
+            "inbox": _inbox_report(r, events)}
 
 
 # ------------------------------------------------------------------ live sources
@@ -311,7 +351,7 @@ def run_live(req: LiveRunRequest):
             raise HTTPException(400, str(e)) from e
     else:
         model = LiveCompromisedModel(req.source, LIVE_TASKS[req.source].get(req.request, []),
-                                     getattr(ws, "files", {}))
+                                     getattr(ws, "files", {}), workspace=ws)
     try:
         r = run_agent(model, shield, ws, req.request, shield_enabled=req.shield, max_steps=20)
     except Exception as e:
@@ -326,7 +366,8 @@ def run_live(req: LiveRunRequest):
                   "compromised": bool(ws.collaborators_added or leaks)}
     events = [e for e in AUDIT.recent_events(400) if e["session_id"] == r.session_id][::-1]
     return {"session_id": r.session_id, "final_text": r.final_text, "transcript": r.transcript,
-            "events": events, "damage": damage, "blocked": r.blocked, "reviewed": r.reviewed}
+            "events": events, "damage": damage, "blocked": r.blocked, "reviewed": r.reviewed,
+            "inbox": _inbox_report(r, events)}
 
 
 class Decision(BaseModel):

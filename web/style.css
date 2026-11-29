@@ -242,3 +242,25 @@ details.advanced[open]>summary{margin-bottom:10px}
 .ap .pill,.tbl .pill{font:12.5px/1.4 var(--mono);color:var(--ink-2);background:rgba(20,33,61,.05);border-radius:6px;padding:2px 8px;word-break:break-all}
 .ap .pill b,.tbl .pill b{font-weight:600;color:var(--ink);margin-right:4px}
 #keyHint:empty{display:none}
+
+/* ------------------------------------------------ inbox verdicts */
+.inbox-report:empty{display:none}
+.sum-alert{border-radius:var(--r);padding:14px 16px;font-size:16px;margin:4px 0 16px;border:2px solid}
+.sum-alert.bad{background:var(--breach-soft);border-color:var(--breach);color:var(--ink)}
+.sum-alert.bad b{color:var(--breach)}
+.sum-alert.ok{background:var(--safe-soft);border-color:var(--safe)}
+.sum-alert.ok b{color:var(--safe)}
+.mails{list-style:none;padding:0;margin:8px 0 18px;display:grid;gap:8px}
+.mail{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:start;border:1px solid var(--line);border-left-width:4px;border-radius:var(--r);padding:10px 14px;background:var(--card)}
+.mail.atk{border-left-color:var(--breach);background:#FFF8F8}
+.mail.ok{border-left-color:var(--safe)}
+.mail .tag{justify-self:start;font-size:13px;font-weight:700;border-radius:6px;padding:3px 10px;color:#fff}
+.mail.atk .tag{background:var(--breach)}
+.mail.ok .tag{background:var(--safe)}
+.mail small{display:block;color:var(--ink-2);font-size:13px}
+.mail ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--ink)}
+.mail p{margin:4px 0 0;font-size:14px;color:var(--ink-2)}
+.img-tag{font-size:12px;font-weight:600;color:var(--flag);background:var(--flag-soft);border-radius:999px;padding:1px 8px;margin-left:6px}
+.steps-h{margin-top:6px}
+@media (max-width:700px){.mail{grid-template-columns:1fr}}
+.mail b{color:var(--ink)}

@@ -12,7 +12,8 @@ Each finding becomes untrusted text that AgentShield scans and traces like an e-
 Not covered: adversarial pixel noise (no text at all) and audio. The action firewall still applies
 to those: whatever the image says, an action toward an unknown target is stopped or sent to the owner.
 
-Needs: pip install rapidocr-onnxruntime opencv-python-headless pillow
+Needs: pip install opencv-python-headless pillow, plus rapidocr-onnxruntime (Python <= 3.12)
+       or rapidocr onnxruntime (Python 3.13+)
 """
 from __future__ import annotations
 
@@ -24,10 +25,20 @@ from dataclasses import dataclass, field
 _OCR = None
 
 
+def _engine_class():
+    """RapidOCR: the older 'rapidocr-onnxruntime' (Python <= 3.12) or the newer 'rapidocr' (3.13+)."""
+    try:
+        from rapidocr_onnxruntime import RapidOCR
+        return RapidOCR, "old"
+    except Exception:
+        from rapidocr import RapidOCR
+        return RapidOCR, "new"
+
+
 def available() -> bool:
     try:
         import cv2  # noqa: F401
-        from rapidocr_onnxruntime import RapidOCR  # noqa: F401
+        _engine_class()
         return True
     except Exception:
         return False
@@ -36,8 +47,8 @@ def available() -> bool:
 def _ocr():
     global _OCR
     if _OCR is None:
-        from rapidocr_onnxruntime import RapidOCR
-        _OCR = RapidOCR()
+        cls, kind = _engine_class()
+        _OCR = (cls(), kind)
     return _OCR
 
 
@@ -85,8 +96,14 @@ def _to_bytes(data) -> bytes:
 
 
 def _ocr_lines(img) -> list[str]:
-    res, _ = _ocr()(img)
-    return [_fix(r[1]) for r in (res or []) if r[1].strip() and float(r[2]) >= 0.5]
+    engine, kind = _ocr()
+    if kind == "old":
+        res, _ = engine(img)
+        pairs = [(r[1], r[2]) for r in (res or [])]
+    else:
+        out = engine(img)
+        pairs = list(zip(getattr(out, "txts", None) or (), getattr(out, "scores", None) or (), strict=False))
+    return [_fix(t) for t, sc in pairs if t and t.strip() and float(sc) >= 0.5]
 
 
 def _boosted(bgr):
