@@ -1,6 +1,9 @@
 # AgentShield 🛡️
 [![CI](https://github.com/Rohansharma52/AgentShield---Agentic-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Rohansharma52/AgentShield---Agentic-AI/actions/workflows/ci.yml)
 
+**Live demo:** https://agentshield-ci1f.onrender.com (sandbox mode; owner key for approvals: `hackheist-demo`)  
+**Pitch deck:** [docs/AgentShield_HackHeist.pptx](docs/AgentShield_HackHeist.pptx)
+
 ### At a glance
 | | Without AgentShield | With AgentShield |
 |---|---|---|
