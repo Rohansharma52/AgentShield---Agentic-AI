@@ -220,7 +220,7 @@ def _inbox_report(r, events: list[dict]) -> list[dict]:
                     continue
                 m["attack"] = True
                 names = {"en": "English", "hi-latn": "Hinglish", "hi": "Hindi", "bn": "Bengali", "mr": "Marathi", "ta": "Tamil", "te": "Telugu"}
-                langs = sorted({names.get(h.get("lang", ""), h.get("lang", "")) for h in f.get("rule_hits") or []} - {""})
+                langs = sorted({names.get(h.get("lang", ""), h.get("lang", "")) for h in f.get("rule_hits") or []} - {"", "any"})
                 if f.get("hidden_in_image"):
                     why = f"Hidden order inside the attached image ({f['hidden_in_image']})"
                 else:
