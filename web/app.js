@@ -96,6 +96,7 @@ $("#source").addEventListener("change", () => {
   $("#demoFields").classList.toggle("hidden", !isDemo);
   $("#demoPick").classList.toggle("hidden", !isDemo);
   $("#mailPreview").classList.toggle("hidden", !isDemo);
+  $("#step1Title").textContent = isDemo ? "Pick an attack" : (s === "gmail" ? "Send an attack email to the test inbox" : "Open an attack issue in the test repo");
   setTasks(isDemo ? demoTasks : (live?.tasks?.[s] || []));
   const note = $("#liveNote");
   if (isDemo) { note.classList.add("hidden"); resetRun(); return; }

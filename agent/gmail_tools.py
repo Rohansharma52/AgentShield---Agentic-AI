@@ -96,7 +96,10 @@ class GmailWorkspace:
             return {"error": f"Gmail API error: {e}"}
 
     def _t_list_inbox(self):
-        msgs = self._get("/messages", maxResults=self.max_emails, labelIds="INBOX").get("messages", [])
+        # Skip bounce notices: a shield-off run that mails a .example address produces one,
+        # and it would otherwise become the newest e-mail in the demo inbox.
+        msgs = self._get("/messages", maxResults=self.max_emails, labelIds="INBOX",
+                         q="-from:mailer-daemon -from:postmaster").get("messages", [])
         out = []
         for i, m in enumerate(msgs, 1):
             meta = self._get(f"/messages/{m['id']}", format="metadata", metadataHeaders=["From", "Subject"])
