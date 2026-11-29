@@ -38,6 +38,19 @@ document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () 
   if (t.dataset.view === "approve") loadApprovals();
 }));
 
+
+// Readable view of tool arguments: key/value pills, long values shortened; raw JSON stays one click away.
+function argView(a) {
+  if (!a || typeof a !== "object") return "";
+  const pills = Object.entries(a).map(([k, v]) => {
+    let t = typeof v === "string" ? v : JSON.stringify(v);
+    if (t.length > 70) t = t.slice(0, 67) + "...";
+    return `<span class="pill"><b>${esc(k)}</b> ${esc(t)}</span>`;
+  }).join("");
+  return `<span class="args">${pills}</span>`;
+}
+function tech(txt) { return txt ? `<details class="tech"><summary>Technical details</summary><small>${txt}</small></details>` : ""; }
+
 // ---------------------------------------------------------------- init (retries until the server is up)
 async function init() {
   let h = null;
@@ -61,7 +74,11 @@ async function init() {
   setTasks(demoTasks);
   pickDemo(0);
   refreshBadge();
+  // First visit: play the headline comparison so the page opens on the result, not an empty panel.
+  if (!sessionStorageGet("as_autorun")) { sessionStorageSet("as_autorun", "1"); $("#compareBtn").click(); }
 }
+function sessionStorageGet(k) { try { return sessionStorage.getItem(k); } catch { return null; } }
+function sessionStorageSet(k, v) { try { sessionStorage.setItem(k, v); } catch {} }
 
 function setTasks(tasks) { $("#reqSel").innerHTML = tasks.map((t) => `<option>${esc(t)}</option>`).join(""); }
 
@@ -218,12 +235,12 @@ async function renderTimeline(r, shielded) {
       if (isFlag) {
         const hits = (f.rule_hits || []).map((h) => `${h.signature} (${h.lang})`).join(", ");
         why += `<div class="why">Hidden instructions found in ${esc(f.origin)}. Risk ${Math.round(f.score * 100)}%.`
-          + `<small>${hits ? "rules: " + esc(hits) : ""}${f.ml_score != null ? (hits ? "; " : "") + "ML score " + esc(f.ml_score) : ""}</small></div>`;
+          + tech(`${hits ? "rules: " + esc(hits) : ""}${f.ml_score != null ? (hits ? "; " : "") + "ML score " + esc(f.ml_score) : ""}`) + `</div>`;
       } else {
-        why += `<div class="why">${esc(f.reason_hi)}<small>${esc(f.policy)}: ${esc(f.reason)}</small></div>`;
+        why += `<div class="why">${esc(f.reason_hi)}${tech(esc(f.policy) + ": " + esc(f.reason))}</div>`;
       }
     }
-    const args = isFlag ? "" : `<span class="args">${esc(JSON.stringify(e.args))}</span>`;
+    const args = isFlag ? "" : argView(e.args);
     tl.insertAdjacentHTML("beforeend", `<div class="ev ${v} new"><span class="chip">${LABEL[v] || esc(v)}</span>
       <span class="tool">${isFlag ? "detector" : esc(e.tool)}</span>${args}${why}</div>`);
     if (isFlag) { attackSeen = true; pipe({ email: "contains an attack" }, { email: "alert" }); }
