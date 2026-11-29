@@ -1,0 +1,16 @@
+# One-click public demo on Render (free plan): sandbox demos only, no real mailbox.
+services:
+  - type: web
+    name: agentshield
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: AGENTSHIELD_PUBLIC
+        value: "1"
+      - key: AGENTSHIELD_ALLOWED_HOSTS
+        value: "*"
+      - key: AGENTSHIELD_OWNER_TOKEN
+        value: hackheist-demo
+      - key: AGENTSHIELD_DB
+        value: /tmp/agentshield.db

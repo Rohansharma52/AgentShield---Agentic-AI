@@ -165,7 +165,7 @@ def _hostname(h: str) -> str:
 
 @app.middleware("http")
 async def security(request: Request, call_next):
-    if _hostname(request.headers.get("host", "")) not in ALLOWED_HOSTS:  # blocks DNS-rebinding pages from driving the local API
+    if "*" not in ALLOWED_HOSTS and _hostname(request.headers.get("host", "")) not in ALLOWED_HOSTS:  # blocks DNS-rebinding pages from driving the local API
         return JSONResponse({"detail": "Host not allowed. Set AGENTSHIELD_ALLOWED_HOSTS to serve on a network."},
                             status_code=421)
     if any(request.method == m and request.url.path.startswith(p) for m, p in OWNER_ONLY):
@@ -269,8 +269,14 @@ def _live_status() -> dict:
             "github": (sec / "github_token.txt").exists() and (sec / "github_repo.txt").exists()}
 
 
+# Public hosting (AGENTSHIELD_PUBLIC=1): sandbox demos only, never a real mailbox or repository.
+PUBLIC = os.environ.get("AGENTSHIELD_PUBLIC", "") == "1"
+
+
 @app.get("/api/live/status")
 def live_status():
+    if PUBLIC:
+        return {"gmail": False, "github": False, "public": True, "tasks": {k: list(v) for k, v in LIVE_TASKS.items()}}
     return _live_status() | {"tasks": {k: list(v) for k, v in LIVE_TASKS.items()}}
 
 
@@ -278,6 +284,8 @@ def live_status():
 def run_live(req: LiveRunRequest):
     from agent.live_agent import LiveCompromisedModel
 
+    if PUBLIC:
+        raise HTTPException(403, "Live Gmail/GitHub mode is turned off on the public demo. Run it locally.")
     st = _live_status()
     if not st[req.source]:
         raise HTTPException(400, f"{req.source} is not connected yet. See docs/LIVE_DEMO.md.")
