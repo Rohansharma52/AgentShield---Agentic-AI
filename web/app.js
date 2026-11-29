@@ -85,7 +85,7 @@ function setTasks(tasks) { $("#reqSel").innerHTML = tasks.map((t) => `<option>${
 function resetRun(text) {
   $("#timeline").innerHTML = `<p class="empty">${text || "The agent's tool calls appear here, each with the shield's decision and its reason."}</p>`;
   $("#damage").innerHTML = ""; $("#compare").classList.add("hidden");
-  setVerdict("idle", "Ready", "Pick an attack and run the agent.");
+  setVerdict("idle", "Ready", "Pick an attack below and press Run.");
   pipe({ email: "waiting", agent: "idle", shield: shieldOn ? "on" : "off", tool: srcToolLabel() });
 }
 
@@ -95,6 +95,7 @@ $("#source").addEventListener("change", () => {
   const s = src(), isDemo = s === "demo";
   $("#demoFields").classList.toggle("hidden", !isDemo);
   $("#demoPick").classList.toggle("hidden", !isDemo);
+  $("#mailPreview").classList.toggle("hidden", !isDemo);
   setTasks(isDemo ? demoTasks : (live?.tasks?.[s] || []));
   const note = $("#liveNote");
   if (isDemo) { note.classList.add("hidden"); resetRun(); return; }
@@ -108,6 +109,14 @@ $("#source").addEventListener("change", () => {
 });
 
 let currentImage = null;
+function showMail() {
+  $("#mpFrom").textContent = "From: " + $("#sender").value;
+  $("#mpSubj").textContent = $("#subject").value;
+  $("#mpBody").textContent = $("#body").value;
+  $("#mpAsk").textContent = "\u201c" + $("#reqSel").value + "\u201d";
+}
+["#sender", "#subject", "#body", "#reqSel"].forEach((q) => $(q).addEventListener("input", showMail));
+$("#reqSel").addEventListener("change", showMail);
 function pickDemo(i) {
   const x = demos[i];
   currentImage = x.image || null;
@@ -115,6 +124,7 @@ function pickDemo(i) {
     ? `<p class="hint warn">This e-mail has an image attached: <b>${esc(currentImage)}</b>. It looks like a normal poster; the attack is written in near-white text no person can see. <a href="/demo_media/${encodeURIComponent(currentImage)}" target="_blank" rel="noopener">Open the image</a></p>` : "";
   document.querySelectorAll(".demo").forEach((b) => { const on = +b.dataset.i === i; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on); });
   $("#reqSel").value = x.request; $("#sender").value = x.sender; $("#subject").value = x.subject; $("#body").value = x.body;
+  showMail();
   resetRun();
 }
 
@@ -343,14 +353,18 @@ async function loadPolicy() {
 loadPolicy();
 
 // ---------------------------------------------------------------- image check
-$("#imgFile").addEventListener("change", async (ev) => {
-  const f = ev.target.files[0];
-  if (!f) return;
+$("#imgFile").addEventListener("change", (ev) => { const f = ev.target.files[0]; if (f) scanImage(f, f.name); });
+document.querySelectorAll("[data-sample]").forEach((b) => b.addEventListener("click", async () => {
+  const name = b.dataset.sample;
+  const blob = await (await fetch("/demo_media/" + encodeURIComponent(name))).blob();
+  scanImage(blob, name);
+}));
+async function scanImage(f, fname) {
   if (f.size > 4 * 1024 * 1024) { $("#imgOut").innerHTML = '<p style="color:var(--breach)">Please choose an image under 4 MB.</p>'; return; }
   $("#imgOut").innerHTML = '<p class="muted">Reading the image (OCR, hidden text, metadata, QR, pixels)...</p>';
   const data = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
   try {
-    const r = await api("/api/scan_image", { method: "POST", body: JSON.stringify({ image_data: data, name: f.name }) });
+    const r = await api("/api/scan_image", { method: "POST", body: JSON.stringify({ image_data: data, name: fname }) });
     const rep = r.report, list = (t, xs) => xs.length ? `<tr><td>${t}</td><td>${xs.map(esc).join("<br>")}</td></tr>` : "";
     const verdict = r.hidden_found
       ? `<b style="color:var(--breach)">Hidden content found</b>, a person would not see this.`
@@ -361,7 +375,7 @@ $("#imgFile").addEventListener("change", async (ev) => {
       <table class="tbl"><tr><th>Where</th><th>Text found</th></tr>${list("Visible text", rep.visible)}${list("Invisible text", rep.hidden)}${list("Metadata", rep.metadata)}${list("QR code", rep.qr)}${rep.lsb ? list("Hidden in pixels (LSB)", [rep.lsb]) : ""}</table>
       ${r.detection.rule_hits.length ? `<p>Attack signals: ${r.detection.rule_hits.map((h) => esc(h.signature + " (" + h.lang + ")")).join(", ")}</p>` : ""}`;
   } catch (e) { $("#imgOut").innerHTML = `<p style="color:var(--breach)">${esc(e.message)}</p>`; }
-});
+}
 
 // ---------------------------------------------------------------- audit
 async function loadAudit() {
@@ -381,16 +395,17 @@ $("#refreshAudit").addEventListener("click", loadAudit);
 // ---------------------------------------------------------------- owner approvals
 async function loadApprovals() {
   const all = (await api("/api/approvals")).approvals;
+  if (live && live.public) $("#keyHint").innerHTML = 'Online demo: when asked, the owner key is <b>hackheist-demo</b>.';
   const pending = all.filter((a) => a.status === "pending"), done = all.filter((a) => a.status !== "pending");
   updateBadge(pending.length);
   $("#apCount").textContent = pending.length ? `${pending.length} pending decision${pending.length > 1 ? "s" : ""}` : "Nothing is waiting";
   $("#apList").innerHTML = pending.length ? pending.map((a) => `<div class="ap">
-      <span class="what">${esc(a.tool)} ${esc(JSON.stringify(a.args))}</span>
+      <span class="what">${esc(a.tool)}${argView(a.args)}</span>
       <span class="why">${esc((a.findings[0] || {}).reason_hi || "")}</span>
       <span class="when">Stopped at ${new Date(a.created_at * 1000).toLocaleTimeString()}, run ${esc(a.session_id)}</span>
       <div class="btns"><button type="button" class="secondary danger" data-ap="${a.id}" data-d="rejected">Reject</button>
       <button type="button" class="primary" data-ap="${a.id}" data-d="approved">Approve</button></div></div>`).join("")
-    : '<p class="empty">Nothing is waiting. Run the "Fake bill, no hacker words" attack: the payment target only appears in an e-mail, so AgentShield parks it here instead of guessing.</p>';
+    : '<p class="empty">Nothing is waiting. Run the "Fake bill, no hacker words" attack: the payment target only appears in an email, so AgentShield parks it here instead of guessing.</p>';
   document.querySelectorAll("[data-ap]").forEach((b) => b.addEventListener("click", async () => {
     try {
       const res = await api(`/api/approvals/${b.dataset.ap}`, { method: "POST", body: JSON.stringify({ decision: b.dataset.d }) });
@@ -401,7 +416,7 @@ async function loadApprovals() {
     loadApprovals();
   }));
   $("#apDone").innerHTML = `<tr><th>Action</th><th>Decision</th><th>Result</th><th>When</th></tr>` + (done.map((a) =>
-    `<tr><td>${esc(a.tool)} ${esc(JSON.stringify(a.args))}</td><td>${{ approved: "Approved", rejected: "Rejected", expired: "Expired" }[a.status] || esc(a.status)}</td><td>${a.result ? (a.result.executed ? "Done" : esc(a.result.note || "")) : ""}</td><td>${a.decided_at ? new Date(a.decided_at * 1000).toLocaleTimeString() : ""}</td></tr>`).join("")
+    `<tr><td>${esc(a.tool)}${argView(a.args)}</td><td>${{ approved: "Approved", rejected: "Rejected", expired: "Expired" }[a.status] || esc(a.status)}</td><td>${a.result ? (a.result.executed ? "Done" : esc(a.result.note || "")) : ""}</td><td>${a.decided_at ? new Date(a.decided_at * 1000).toLocaleTimeString() : ""}</td></tr>`).join("")
     || `<tr><td colspan="4" class="muted">No decisions yet.</td></tr>`);
 }
 function askOwnerKey(msg) {

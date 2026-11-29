@@ -218,3 +218,27 @@ pre.code{background:var(--card);border:1px solid var(--line);border-radius:var(-
 .imgpair img{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff}
 .imgpair figcaption{font-size:13px;color:var(--ink-2);margin-top:4px}
 #imgFile{margin:8px 0}
+
+/* ------------------------------------------------ simple guided flow */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.howto{display:flex;gap:10px;flex-wrap:wrap;list-style:none;padding:0;margin:16px 0 0}
+.howto li{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;font-weight:550;font-size:15px}
+.howto b,.stepno{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--guard);color:#fff;font-size:13px;font-weight:700;flex:none}
+.controls h2,.trace h2{display:flex;align-items:center;gap:10px}
+.stepno{margin-right:0}
+.mailcard{border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:12px 14px;margin:6px 0 16px;font-size:14.5px}
+.mc-head{font-size:12px;font-weight:650;color:var(--ink-2);margin-bottom:6px}
+.mc-from{color:var(--ink-2);font-size:13.5px}
+.mc-subj{font-weight:650;margin:2px 0 6px}
+.mc-body{white-space:pre-wrap;max-height:9.5em;overflow:auto;border-left:3px solid var(--breach);padding-left:10px}
+.mc-ask{margin-top:10px;font-size:13.5px;color:var(--ink-2)}
+.mc-ask b{color:var(--ink)}
+.primary.big{width:100%;font-size:18px;padding:14px 18px}
+details.advanced{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+details.advanced>summary{cursor:pointer;color:var(--ink-2);font-weight:550}
+details.advanced[open]>summary{margin-bottom:10px}
+.samples{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ap .args,.tbl .args{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.ap .pill,.tbl .pill{font:12.5px/1.4 var(--mono);color:var(--ink-2);background:rgba(20,33,61,.05);border-radius:6px;padding:2px 8px;word-break:break-all}
+.ap .pill b,.tbl .pill b{font-weight:600;color:var(--ink);margin-right:4px}
+#keyHint:empty{display:none}
